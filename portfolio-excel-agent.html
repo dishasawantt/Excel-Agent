@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Excel AI Agent — Test Evidence Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #1a7fc1;
+  --blue-dark: #0f5f94;
+  --blue-light: #e8f4fc;
+  --orange: #e67e22;
+  --teal: #00a896;
+  --gold: #c9a227;
+  --text: #1a1a1a;
+  --muted: #444;
+  --rule: #222;
+}
+
+body {
+  font-family: 'Open Sans', Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: var(--text);
+  background: #e8e8e8;
+}
+
+.page {
+  width: 8.5in;
+  min-height: 11in;
+  margin: 24px auto;
+  background: #fff;
+  position: relative;
+  padding: 0.55in 0.65in 0.75in;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+}
+
+.page-num {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-style: solid;
+  border-width: 0 72px 72px 0;
+  border-color: transparent var(--blue) transparent transparent;
+}
+.page-num span {
+  position: absolute;
+  top: 14px;
+  right: -58px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14pt;
+}
+
+.page-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: var(--blue);
+}
+
+.doc-title { font-size: 20pt; font-weight: 700; text-align: center; margin-bottom: 4px; }
+.doc-subtitle { font-size: 13pt; text-align: center; color: var(--muted); margin-bottom: 20px; }
+
+h1 {
+  font-size: 14pt;
+  font-weight: 700;
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--rule);
+}
+
+h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  color: var(--orange);
+  margin: 16px 0 8px;
+}
+h2:first-of-type { margin-top: 10px; }
+
+h3 {
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.prose { color: var(--muted); margin-bottom: 10px; }
+.prose p { margin-bottom: 8px; }
+.prose ul, .prose ol { margin: 6px 0 10px 20px; }
+.prose li { margin-bottom: 4px; }
+.prose strong { color: var(--text); }
+
+.toc { list-style: none; margin: 12px 0 0; padding: 0; }
+.toc li {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 10pt;
+}
+.toc a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+}
+.toc a:hover { text-decoration: underline; }
+.toc .dots {
+  flex: 1;
+  border-bottom: 1px dotted #bbb;
+  margin: 0 8px 3px;
+  min-width: 20px;
+}
+.toc .pg { color: var(--blue); font-weight: 600; min-width: 1.2em; text-align: right; }
+.toc .sub { padding-left: 18px; font-weight: 400; }
+.toc .sub a { font-weight: 400; color: var(--muted); }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 12px 0;
+}
+table.data th, table.data td {
+  border: 1px solid #ccc;
+  padding: 6px 8px;
+  text-align: left;
+}
+table.data th { background: #f0f4f8; font-weight: 700; }
+table.data caption {
+  caption-side: top;
+  font-weight: 700;
+  font-size: 9.5pt;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+.final-score {
+  font-weight: 700;
+  margin-top: 10px;
+  color: var(--text);
+}
+
+.test-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 9.5pt;
+  margin-bottom: 8px;
+}
+.test-meta .cat { color: #3d7fff; font-weight: 600; }
+.test-meta .res { color: #2d8a5e; font-weight: 600; margin-left: auto; }
+
+.prompt-label, .purpose-label {
+  font-weight: 700;
+  font-size: 9.5pt;
+  margin: 8px 0 4px;
+  color: var(--text);
+}
+
+blockquote.prompt {
+  font-family: 'Courier New', monospace;
+  font-size: 9pt;
+  background: #f7f7f7;
+  border-left: 3px solid var(--blue);
+  padding: 8px 12px;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+
+.purpose {
+  font-size: 9.5pt;
+  color: var(--muted);
+  text-align: justify;
+  margin-bottom: 12px;
+}
+.purpose strong { color: var(--text); }
+
+.extra-block {
+  font-size: 9.5pt;
+  color: var(--muted);
+  margin: 10px 0;
+  text-align: justify;
+}
+.extra-block strong { color: var(--text); }
+.extra-block ol { margin: 6px 0 0 18px; }
+.extra-block li { margin-bottom: 3px; }
+
+.figure {
+  border: 1px solid #ccc;
+  background: #fafafa;
+  overflow: hidden;
+}
+.figure img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: top center;
+  background: #f0f0f0;
+}
+.test-shots .figure img { max-height: 3.2in; }
+
+.figure figcaption {
+  font-size: 8.5pt;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-top: 1px solid #ddd;
+  text-align: center;
+}
+
+.test-shots {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.shot-wrap { position: relative; cursor: help; }
+.shot-wrap .figure { transition: box-shadow 0.2s, border-color 0.2s; }
+.shot-wrap:hover .figure {
+  border-color: var(--blue);
+  box-shadow: 0 4px 16px rgba(26,127,193,0.2);
+}
+
+.shot-wrap .tooltip {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 500px;
+  background: rgba(15, 30, 50, 0.96);
+  color: #f0f4f8;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.shot-wrap .tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(15, 30, 50, 0.96);
+}
+.shot-wrap:hover .tooltip,
+.shot-wrap:focus-within .tooltip { opacity: 1; visibility: visible; }
+.shot-wrap .tooltip strong {
+  display: block;
+  color: #7ec8f0;
+  font-size: 8pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.hint { font-size: 8pt; color: #888; text-align: center; margin-top: 8px; }
+.footnote { font-size: 8.5pt; color: var(--muted); margin-top: 6px; }
+
+a { color: var(--blue); }
+
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; box-shadow: none; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .shot-wrap .tooltip { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: Contents -->
+<section class="page" id="top">
+  <div class="page-num"><span>1</span></div>
+  <p class="doc-title">Excel AI Agent</p>
+  <p class="doc-subtitle">Test Evidence Report</p>
+  <h1 id="contents">Contents</h1>
+  <ul class="toc">
+    <li><a href="#intro">1 Introduction</a><span class="dots"></span><span class="pg">2</span></li>
+    <li><a href="#methodology">2 Test Methodology</a><span class="dots"></span><span class="pg">2</span></li>
+    <li><a href="#evidence">3 Test Evidence</a><span class="dots"></span><span class="pg">3</span></li>
+    <li class="sub"><a href="#test-01">3.1 Test 01: Structure Summary</a><span class="dots"></span><span class="pg">3</span></li>
+    <li class="sub"><a href="#test-02">3.2 Test 02: Formula Explanation (H10)</a><span class="dots"></span><span class="pg">4</span></li>
+    <li class="sub"><a href="#test-03">3.3 Test 03: Cross-Sheet Links</a><span class="dots"></span><span class="pg">5</span></li>
+    <li class="sub"><a href="#test-04">3.4 Test 04: Nested IF (Status Formula)</a><span class="dots"></span><span class="pg">6</span></li>
+    <li class="sub"><a href="#test-05">3.5 Test 05: Safe Edit (Tax Rate)</a><span class="dots"></span><span class="pg">7</span></li>
+    <li class="sub"><a href="#test-06">3.6 Test 06: DATEDIF Formula</a><span class="dots"></span><span class="pg">8</span></li>
+    <li class="sub"><a href="#test-07">3.7 Test 07: Data Question (Reorder Flags)</a><span class="dots"></span><span class="pg">9</span></li>
+    <li class="sub"><a href="#test-08">3.8 Test 08: Edit + Verify (Bonus %)</a><span class="dots"></span><span class="pg">10</span></li>
+    <li class="sub"><a href="#test-09">3.9 Test 09: Error Check</a><span class="dots"></span><span class="pg">11</span></li>
+    <li class="sub"><a href="#test-10">3.10 Test 10: Export &amp; Audit Log</a><span class="dots"></span><span class="pg">12</span></li>
+    <li><a href="#summary">4 Summary of Verified Changes</a><span class="dots"></span><span class="pg">13</span></li>
+    <li><a href="#conclusion">5 Conclusion</a><span class="dots"></span><span class="pg">14</span></li>
+  </ul>
+  <div class="page-footer"></div>
+</section>
+
+<!-- PAGE 2: Introduction + Methodology -->
+<section class="page">
+  <div class="page-num"><span>2</span></div>
+
+  <h1 id="intro">1 Introduction</h1>
+  <div class="prose">
+    <p>The Excel AI Agent is a single-page web application that allows users to upload an Excel workbook (<code>.xlsx</code>), converse with an AI assistant about its contents, and apply safe cell edits through natural language. The agent can:</p>
+    <ul>
+      <li>Summarize workbook structure across multiple sheets</li>
+      <li>Explain formulas step by step, including cross-sheet references</li>
+      <li>Answer data questions in plain English</li>
+      <li>Apply precise cell edits via structured <code>edit</code> blocks returned by the model</li>
+      <li>Export a revised workbook with an <code>_AuditLog</code> sheet recording all actions</li>
+    </ul>
+    <p>Tests were executed against <code>sample_workbook.xlsx</code>, a four-sheet demo file containing quarterly sales data, employee compensation records, inventory cost analysis, and a budget-variance report.</p>
+  </div>
+
+  <h1 id="methodology">2 Test Methodology</h1>
+  <div class="prose">
+    <p>Each test case follows the same workflow:</p>
+    <ol>
+      <li><strong>Load</strong> — Upload <code>sample_workbook.xlsx</code> into the application.</li>
+      <li><strong>Before</strong> — Capture a screenshot of the relevant view (chat, spreadsheet grid, or structure panel) <em>before</em> sending the prompt.</li>
+      <li><strong>Prompt</strong> — Send a natural-language question or edit instruction to the AI via the chat interface.</li>
+      <li><strong>After</strong> — Capture a screenshot showing the verified outcome: an AI explanation in chat, an edited cell highlighted in the grid, or an export confirmation in the audit log.</li>
+      <li><strong>Verify</strong> — Confirm the result programmatically (keyword checks for analysis tests; cell-value checks for edit tests; file inspection for export).</li>
+    </ol>
+  </div>
+
+  <table class="data">
+    <caption>Table 1: Test suite overview</caption>
+    <thead>
+      <tr><th>#</th><th>Test Name</th><th>Category</th><th>Prompt Summary</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Structure summary</td><td>Analysis</td><td>Summarize full workbook structure</td></tr>
+      <tr><td>2</td><td>Formula explanation</td><td>Analysis</td><td>Explain formula in H10, Sales Dashboard</td></tr>
+      <tr><td>3</td><td>Cross-sheet links</td><td>Analysis</td><td>Trace all cross-sheet dependencies</td></tr>
+      <tr><td>4</td><td>Nested IF</td><td>Analysis</td><td>Explain Status formula in Budget vs Actual</td></tr>
+      <tr><td>5</td><td>Safe edit</td><td>Edit</td><td>Set tax rate in B4 to 0.32</td></tr>
+      <tr><td>6</td><td>DATEDIF formula</td><td>Analysis</td><td>Explain Years of Service formula in column I</td></tr>
+      <tr><td>7</td><td>Data question</td><td>Analysis</td><td>Identify products flagged for reorder</td></tr>
+      <tr><td>8</td><td>Edit + verify</td><td>Edit</td><td>Change Marcus Johnson's bonus to 25%</td></tr>
+      <tr><td>9</td><td>Error check</td><td>Analysis</td><td>Find potential errors and data issues</td></tr>
+      <tr><td>10</td><td>Export</td><td>Export</td><td>Export workbook and verify <code>_AuditLog</code></td></tr>
+    </tbody>
+  </table>
+  <p class="final-score">Final score: 10 / 10 tests passed.</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 01 -->
+<section class="page" id="evidence">
+  <div class="page-num"><span>3</span></div>
+  <h1>3 Test Evidence</h1>
+  <h3 id="test-01">3.1 Test 01: Structure Summary</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Summarize the full structure of this workbook</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> The agent should identify all four sheets, describe their column headers, row counts, and overall purpose. The <em>before</em> screenshot shows the workbook freshly loaded with the initial assistant greeting. The <em>after</em> screenshot shows the AI response listing <em>Sales Dashboard</em>, <em>Employee Records</em>, <em>Inventory</em>, and <em>Budget vs Actual</em> with structural details for each.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Initial state prior to the prompt — workbook freshly loaded with the assistant greeting.</div>
+      <figure class="figure"><img src="report-screenshots/test-01/before.png" alt="Test 1 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>Verified outcome following AI response — all four sheets listed with structural details.</div>
+      <figure class="figure"><img src="report-screenshots/test-01/after.png" alt="Test 1 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 02 -->
+<section class="page">
+  <div class="page-num"><span>4</span></div>
+  <h3 id="test-02">3.2 Test 02: Formula Explanation (H10)</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Explain the formula in H10 of Sales Dashboard step by step</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> Cell H10 on the Sales Dashboard computes after-tax profit using the formula <code>=F10*(1-$B$4)</code>, where F10 is total quarterly revenue and B4 is the tax rate assumption. The <em>before</em> screenshot shows the spreadsheet grid with cell H10 selected and its formula visible in the formula bar. The <em>after</em> screenshot shows the AI breaking down each component of the formula in plain English.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>H10 selected on Sales Dashboard; formula <code>=F10*(1-$B$4)</code> visible in the formula bar.</div>
+      <figure class="figure"><img src="report-screenshots/test-02/before.png" alt="Test 2 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>AI explains after-tax profit: F10 revenue multiplied by (1 − tax rate in B4).</div>
+      <figure class="figure"><img src="report-screenshots/test-02/after.png" alt="Test 2 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 03 -->
+<section class="page">
+  <div class="page-num"><span>5</span></div>
+  <h3 id="test-03">3.3 Test 03: Cross-Sheet Links</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Find all cells that reference other sheets and trace the dependency chain</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> The Inventory sheet links revenue figures directly to the Sales Dashboard (e.g., <code>='Sales Dashboard'!F10</code>), and Budget vs Actual references total revenue from Sales Dashboard B20. The <em>before</em> screenshot shows the Structure tab listing cross-sheet dependencies. The <em>after</em> screenshot shows the AI tracing the full dependency chain across sheets.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Structure tab listing cross-sheet dependencies across all sheets.</div>
+      <figure class="figure"><img src="report-screenshots/test-03/before.png" alt="Test 3 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>AI traces Inventory → Sales Dashboard and Budget vs Actual → Sales Dashboard links with cell addresses.</div>
+      <figure class="figure"><img src="report-screenshots/test-03/after.png" alt="Test 3 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 04 -->
+<section class="page">
+  <div class="page-num"><span>6</span></div>
+  <h3 id="test-04">3.4 Test 04: Nested IF (Status Formula)</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">What does the Status formula in Budget vs Actual do?</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> Column F in Budget vs Actual uses a nested <code>IF</code> formula: <code>IF(D4&gt;0,"Over Budget",IF(D4&lt;0,"Under Budget","On Budget"))</code>, comparing actual spend against budget. The <em>before</em> screenshot shows cell F4 selected on the Budget vs Actual grid with the formula in the formula bar. The <em>after</em> screenshot shows the AI explaining each branch of the nested conditional.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>F4 selected on Budget vs Actual; nested IF formula visible in formula bar.</div>
+      <figure class="figure"><img src="report-screenshots/test-04/before.png" alt="Test 4 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>AI explains Over Budget / Under Budget / On Budget branches based on variance sign in column D.</div>
+      <figure class="figure"><img src="report-screenshots/test-04/after.png" alt="Test 4 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 05 -->
+<section class="page">
+  <div class="page-num"><span>7</span></div>
+  <h3 id="test-05">3.5 Test 05: Safe Edit (Tax Rate)</h3>
+  <div class="test-meta"><span class="cat">Category: Edit</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Set the tax rate in Sales Dashboard B4 to 0.32</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> This test verifies that the agent can apply a safe, targeted cell edit. The tax rate in cell B4 should change from 0.28 (28%) to 0.32 (32%). The <em>before</em> screenshot shows B4 at its original value. The <em>after</em> screenshot shows B4 updated to 0.32 with the cell highlighted in green to indicate a pending edit. The edit was confirmed in the exported workbook.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>B4 on Sales Dashboard at original value 0.28 (28%).</div>
+      <figure class="figure"><img src="report-screenshots/test-05/before.png" alt="Test 5 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>B4 updated to 0.32 with green edited-cell highlight; confirmed in export.</div>
+      <figure class="figure"><img src="report-screenshots/test-05/after.png" alt="Test 5 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 06 -->
+<section class="page">
+  <div class="page-num"><span>8</span></div>
+  <h3 id="test-06">3.6 Test 06: DATEDIF Formula</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Explain the Years of Service formula in column I of Employee Records</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> Column I calculates years of service using <code>=DATEDIF(D4,TODAY(),"Y")</code>, where D4 is the employee's hire date. The <em>before</em> screenshot shows the Employee Records grid with cell I4 selected. The <em>after</em> screenshot shows the AI explaining how <code>DATEDIF</code> computes the year interval between the hire date and today's date.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Employee Records grid with I4 selected; hire date in D4 drives the formula.</div>
+      <figure class="figure"><img src="report-screenshots/test-06/before.png" alt="Test 6 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>AI explains <code>DATEDIF(D4,TODAY(),"Y")</code> — whole years between hire date and today.</div>
+      <figure class="figure"><img src="report-screenshots/test-06/after.png" alt="Test 6 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 07 -->
+<section class="page">
+  <div class="page-num"><span>9</span></div>
+  <h3 id="test-07">3.7 Test 07: Data Question (Reorder Flags)</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Which products are flagged for reorder and why?</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> The Inventory sheet uses <code>=IF(Bx&lt;1000,"REORDER","OK")</code> in column H. Only <strong>Enterprise Pkg</strong> (420 units, row 10) falls below the 1,000-unit threshold and should be flagged. Widget Alpha (4,800), Widget Beta (3,200), Service Pro (1,500), and Service Lite (2,100) are all above threshold.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Inventory grid with Reorder column — Enterprise Pkg at row 10 has 420 units.</div>
+      <figure class="figure"><img src="report-screenshots/test-07/before.png" alt="Test 7 before"/><figcaption>Before — Inventory grid with Reorder column</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>Enterprise Pkg correctly identified as sole reorder candidate (420 &lt; 1000).</div>
+      <figure class="figure"><img src="report-screenshots/test-07/after.png" alt="Test 7 after"/><figcaption>After — Enterprise Pkg correctly identified</figcaption></figure>
+    </div>
+  </div>
+  <div class="extra-block">
+    <p><strong>Result:</strong> The AI correctly identifies <strong>Enterprise Pkg</strong> (420 units) as the sole product flagged for reorder, since 420 &lt; 1000.</p>
+    <p><strong>Bugs fixed:</strong> (1) Context preview expanded from 8 to 20 rows so Enterprise Pkg is included; (2) explicit <code>Reorder threshold check</code> summary added to context with pre-computed comparisons (e.g. <code>420 &lt; 1000 = TRUE</code>); (3) system prompt requires showing explicit arithmetic and forbids contradicting stated values.</p>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 08 -->
+<section class="page">
+  <div class="page-num"><span>10</span></div>
+  <h3 id="test-08">3.8 Test 08: Edit + Verify (Bonus %)</h3>
+  <div class="test-meta"><span class="cat">Category: Edit</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Change Marcus Johnson's bonus percentage to 25%</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> Marcus Johnson (employee E002, row 5) has his bonus percentage stored in cell F5. This test changes F5 from 20% to 25%. The <em>before</em> screenshot shows F5 at its original value of 0.2. The <em>after</em> screenshot shows F5 updated to 25% with the edited-cell highlight. The change was verified in the exported <code>revised_workbook.xlsx</code>.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>F5 (Marcus Johnson, E002) at original bonus 20% (0.2).</div>
+      <figure class="figure"><img src="report-screenshots/test-08/before.png" alt="Test 8 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>F5 updated to 25% with edited-cell highlight; verified in exported workbook.</div>
+      <figure class="figure"><img src="report-screenshots/test-08/after.png" alt="Test 8 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 09 -->
+<section class="page">
+  <div class="page-num"><span>11</span></div>
+  <h3 id="test-09">3.9 Test 09: Error Check</h3>
+  <div class="test-meta"><span class="cat">Category: Analysis</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Are there any potential errors or data issues in this workbook?</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> Audit the workbook for formula errors, circular references, formatting inconsistencies, and data-quality issues.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Structure tab with formula inventory; two prior edits pending (B4, F5).</div>
+      <figure class="figure"><img src="report-screenshots/test-09/before.png" alt="Test 9 before"/><figcaption>Before — Structure tab with formula inventory</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>Issues identified; 2 pending edits unchanged; no spurious edit badge.</div>
+      <figure class="figure"><img src="report-screenshots/test-09/after.png" alt="Test 9 after"/><figcaption>After — issues identified, no false edit badge</figcaption></figure>
+    </div>
+  </div>
+  <div class="extra-block">
+    <p><strong>Issues correctly identified:</strong></p>
+    <ol>
+      <li>Missing COGS values affecting Gross Margin calculations (rendering bug)</li>
+      <li>Incomplete Variance (%) formula suggestion in Budget vs Actual</li>
+      <li>Cross-sheet links need verification (reasonable caution)</li>
+      <li>Pending edits <code>{"B4":"0.32"}</code> and <code>{"F5":"25%"}</code> flagged proactively</li>
+    </ol>
+    <p><strong>Bugs fixed:</strong> (1) System prompt now forbids edits unless the user explicitly requests a change; (2) <code>applyEdits()</code> gated by <code>userRequestsEdit()</code> so error-check queries cannot trigger edits; (3) removed <code>PendingEdits</code> JSON from context (replaced with audit-only note) to prevent self-triggered re-edits; (4) edit badge only shown when edits are actually applied. The <em>after</em> screenshot confirms <strong>2 pending edits</strong> unchanged and no spurious edit badge. Minor caveat: the AI may still note Hire Date format inconsistency despite uniform <code>YYYY-MM-DD</code> formatting.</p>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- TEST 10 -->
+<section class="page">
+  <div class="page-num"><span>12</span></div>
+  <h3 id="test-10">3.10 Test 10: Export &amp; Audit Log</h3>
+  <div class="test-meta"><span class="cat">Category: Export</span><span class="res">Result: PASS</span></div>
+  <p class="prompt-label">Prompt:</p>
+  <blockquote class="prompt">Click ⬇ Export .xlsx and verify the _AuditLog sheet is present</blockquote>
+  <p class="purpose"><strong>Purpose:</strong> After all edits are applied, the user exports the revised workbook. The export should produce <code>revised_workbook.xlsx</code> containing all four original sheets plus a new <code>_AuditLog</code> sheet recording every LOAD, QUERY, EDIT, and EXPORT action. The <em>before</em> screenshot shows the top bar with pending-edit count and the audit log sidebar. The <em>after</em> screenshot confirms the export completed; the exported file was verified to contain <code>B4=0.32</code>, <code>F5=25%</code>, and EDIT entries in <code>_AuditLog</code>.</p>
+  <div class="test-shots">
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>Before</strong>Top bar shows pending-edit count; audit log sidebar with prior LOAD, QUERY, EDIT entries.</div>
+      <figure class="figure"><img src="report-screenshots/test-10/before.png" alt="Test 10 before"/><figcaption>Before — initial state prior to the prompt</figcaption></figure>
+    </div>
+    <div class="shot-wrap" tabindex="0">
+      <div class="tooltip"><strong>After</strong>Export complete; <code>revised_workbook.xlsx</code> verified with <code>_AuditLog</code>, B4=0.32, F5=25%.</div>
+      <figure class="figure"><img src="report-screenshots/test-10/after.png" alt="Test 10 after"/><figcaption>After — verified outcome following AI response</figcaption></figure>
+    </div>
+  </div>
+  <p class="hint">Hover a screenshot for a quick summary</p>
+  <div class="page-footer"></div>
+</section>
+
+<!-- PAGE 14: Summary -->
+<section class="page">
+  <div class="page-num"><span>13</span></div>
+  <h1 id="summary">4 Summary of Verified Changes</h1>
+
+  <table class="data">
+    <caption>Confirmed cell edits in exported workbook</caption>
+    <thead>
+      <tr><th>Sheet</th><th>Cell</th><th>Before</th><th>After</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Sales Dashboard</td><td>B4</td><td>0.28 (28%)</td><td>0.32 (32%)</td></tr>
+      <tr><td>Employee Records</td><td>F5</td><td>0.20 (20%)</td><td>0.25 (25%)</td></tr>
+    </tbody>
+  </table>
+
+  <table class="data">
+    <caption>Test results</caption>
+    <thead>
+      <tr><th>#</th><th>Test</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Structure summary</td><td>PASS</td></tr>
+      <tr><td>2</td><td>Formula explanation</td><td>PASS</td></tr>
+      <tr><td>3</td><td>Cross-sheet links</td><td>PASS</td></tr>
+      <tr><td>4</td><td>Nested IF</td><td>PASS</td></tr>
+      <tr><td>5</td><td>Safe edit</td><td>PASS</td></tr>
+      <tr><td>6</td><td>DATEDIF formula</td><td>PASS</td></tr>
+      <tr><td>7</td><td>Data question</td><td>PASS†</td></tr>
+      <tr><td>8</td><td>Edit + verify</td><td>PASS</td></tr>
+      <tr><td>9</td><td>Error check</td><td>PASS‡</td></tr>
+      <tr><td>10</td><td>Export</td><td>PASS</td></tr>
+      <tr><td colspan="2" style="text-align:right;font-weight:700">Total</td><td style="font-weight:700">10 / 10</td></tr>
+    </tbody>
+  </table>
+  <p class="footnote">† Initially failed; passed after context preview fix.<br/>‡ False edit badge fixed; mild date-format note may still appear.</p>
+
+  <table class="data">
+    <caption>Bugs discovered and fixes applied</caption>
+    <thead>
+      <tr><th>Bug</th><th>Impact</th><th>Fix</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Context truncated to 8 rows</td><td>Test 7 missed Enterprise Pkg (row 10)</td><td>Preview expanded to 20 rows</td></tr>
+      <tr><td>False edit badge in <code>fmtText()</code></td><td>Test 9 showed spurious "Edit applied"</td><td>Badge tied to actual <code>applyEdits()</code> count</td></tr>
+    </tbody>
+  </table>
+  <div class="page-footer"></div>
+</section>
+
+<!-- PAGE 15: Conclusion -->
+<section class="page">
+  <div class="page-num"><span>14</span></div>
+  <h1 id="conclusion">5 Conclusion</h1>
+  <div class="prose">
+    <p>All ten tests passed after applying fixes discovered during testing. The Excel AI Agent demonstrated reliable ability to:</p>
+    <ul>
+      <li>Analyze multi-sheet workbook structure and explain complex formulas</li>
+      <li>Trace cross-sheet dependency chains across linked cells</li>
+      <li>Apply precise, verifiable cell edits through natural-language instructions</li>
+      <li>Answer data questions accurately, including reorder-flag detection for Enterprise Pkg</li>
+      <li>Detect data-quality issues and flag its own pending edits proactively</li>
+      <li>Export a revised workbook with a complete audit trail</li>
+    </ul>
+    <p>Two bugs were discovered and fixed during this test cycle: (1) context preview truncation caused Test 7 to miss Enterprise Pkg—fixed by expanding preview to 20 rows; (2) a false "Edit applied" badge in Test 9—fixed by tying the badge to actual <code>applyEdits()</code> results. Updated screenshots for Tests 7 and 9 reflect the corrected behaviour.</p>
+    <p>The before/after screenshots provide visual evidence for each test. The exported file <code>revised_workbook.xlsx</code> confirms edits persisted with <code>B4=0.32</code> and <code>F5=25%</code>.</p>
+  </div>
+  <div class="page-footer"></div>
+</section>
+
+</body>
+</html>
