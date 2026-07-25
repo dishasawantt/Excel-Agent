@@ -45,6 +45,15 @@ Every test pairs the starting spreadsheet with the agent's verified result:
 |---|---|
 | ![Before](report-screenshots/test-01/before.png) | ![After](report-screenshots/test-01/after.png) |
 
+## 📸 Report Pages
+
+| | |
+|:--:|:--:|
+| ![Introduction and methodology](.github/assets/gallery/methodology.png) | ![Test 01 evidence](.github/assets/gallery/test01.png) |
+| **Introduction & test methodology** | **Test evidence — before / after** |
+| ![Test 05 safe edit](.github/assets/gallery/test05.png) | ![Summary of verified changes](.github/assets/gallery/summary.png) |
+| **Safe-edit test (before / after)** | **Summary of verified changes** |
+
 ## 🧪 The 10 Tests
 
 | # | Test | Focus |
